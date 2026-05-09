@@ -45,3 +45,16 @@
 - Большое сообщество и множество клиентских библиотек
 
 ## Задача 3: Реализация API Gateway
+
+.
+├── docker-compose.yml
+├── nginx/conf.d/api_gateway.conf
+├── security_app/
+│   ├── Dockerfile
+│   ├── main.py
+│   └── requirements.txt
+├── uploader_app/
+│   ├── Dockerfile
+│   ├── main.py
+│   └── requirements.txt
+└── uploads/
