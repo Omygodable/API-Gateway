@@ -1,0 +1,58 @@
+services:
+  api-gateway:
+    image: nginx:alpine
+    container_name: api-gateway
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+    depends_on:
+      - security
+      - uploader
+      - minio
+    networks:
+      - microservices-net
+
+  security:
+    build: ./security_app
+    container_name: security-service
+    ports:
+      - "8082:8082"
+    environment:
+      - SECRET_KEY=supersecretkey
+    networks:
+      - microservices-net
+
+  uploader:
+    build: ./uploader_app
+    container_name: uploader-service
+    environment:
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+    depends_on:
+      - minio
+    networks:
+      - microservices-net
+
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+    volumes:
+      - minio_data:/data
+    networks:
+      - microservices-net
+
+networks:
+  microservices-net:
+    driver: bridge
+
+volumes:
+  minio_data:
